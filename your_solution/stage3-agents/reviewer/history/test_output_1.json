@@ -1,0 +1,114 @@
+{
+  "screening": [
+    {
+      "destination": "ETH",
+      "name": "אילת",
+      "possible": true,
+      "blocked_by": [],
+      "min_total_before_activities": 6240,
+      "min_personal_cost": {
+        "ran": 1000
+      }
+    },
+    {
+      "destination": "ATH",
+      "name": "אתונה",
+      "possible": false,
+      "blocked_by": [
+        {
+          "constraint": "passport",
+          "reason": "הדרכון של יעל תקף עד 2027-05-20, ובאתונה נדרש תוקף עד 2027-06-25"
+        }
+      ],
+      "min_total_before_activities": 11205,
+      "min_personal_cost": {
+        "ran": 2025
+      }
+    },
+    {
+      "destination": "LON",
+      "name": "לונדון",
+      "possible": true,
+      "blocked_by": [],
+      "min_total_before_activities": 21305,
+      "min_personal_cost": {
+        "ran": 4165
+      }
+    }
+  ],
+  "review": {
+    "verdict": "veto",
+    "violations": [
+      {
+        "rule": "steps",
+        "detail": "steps: דנה לא יכולה/יכול לעלות 40 מדרגות ב-A-ETH-03 (מקסימום 10)",
+        "owner": "itinerary"
+      },
+      {
+        "rule": "dietary",
+        "detail": "dietary: איתי צמחוני ו-A-ETH-09 (מסעדת בשרים \"האש\") לא מתאימה",
+        "owner": "itinerary"
+      },
+      {
+        "rule": "activity",
+        "detail": "activity: A-ETH-06 (מסעדה צמחונית \"הפרדס\") סגורה ביום שבת (2027-03-13)",
+        "owner": "itinerary"
+      },
+      {
+        "rule": "grounding",
+        "detail": "grounding: פעילות לא קיימת בחבילה \"A-ETH-77\"",
+        "owner": "itinerary"
+      },
+      {
+        "rule": "activity",
+        "detail": "activity: A-ETH-02 יוצאת פעם אחת ביום, ב-08:00, והתוכנית מתחילה ב-10:00",
+        "owner": "itinerary"
+      }
+    ],
+    "cost": {
+      "total": 12450,
+      "by_category": {
+        "transport": 2000,
+        "lodging": 9600,
+        "activities": 850,
+        "documents": 0,
+        "local_transport": 0
+      },
+      "per_traveler": {
+        "noa": 2295,
+        "dana": 2295,
+        "itai": 2420,
+        "ran": 2420,
+        "yael": 3020
+      }
+    },
+    "wish_notes": [],
+    "fixes": [
+      {
+        "owner": "itinerary",
+        "problem": "דנה לא יכולה לעלות 40 מדרגות בפ活动 A-ETH-03 (מקסימום 10)",
+        "must_satisfy": "להחליף את הפעילות A-ETH-03 בפעילות שבה מספר המדרגות אינו עולה על 10 עבור דנה, או להסיר את דנה מהפעילות."
+      },
+      {
+        "owner": "itinerary",
+        "problem": "איתי צמחוני ומסעדת בשרים \"האש\" A-ETH-09 לא מתאימה לו",
+        "must_satisfy": "להחליף את A-ETH-09 במסעדה המתאימה להעדפות התזונתיות של איתי (צמחוני)."
+      },
+      {
+        "owner": "itinerary",
+        "problem": "הפעילות A-ETH-06 (מסעדה צמחונית \"הפרדס\") סגורה ביום שבת 2027-03-13",
+        "must_satisfy": "להחליף את הפעילות A-ETH-06 בפעילות הפתוחה ביום שבת, או לשנות את מועדה ליום אחר שבו המקום פתוח."
+      },
+      {
+        "owner": "itinerary",
+        "problem": "הפעילות A-ETH-77 אינה קיימת בחבילה",
+        "must_satisfy": "להחליף את A-ETH-77 במזהה פעילות תקין וקיים בחבילה."
+      },
+      {
+        "owner": "itinerary",
+        "problem": "הפעילות A-ETH-02 יוצאת פעם אחת ביום ב-08:00, אך התוכנית מתחילה ב-10:00",
+        "must_satisfy": "לשנות את שاع ההתחלה של A-ETH-02 ל-08:00 בהתאם למועד יציאת הפעילות, או להחליף אותה בפעילות אחרת."
+      }
+    ]
+  }
+}

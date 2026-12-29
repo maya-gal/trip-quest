@@ -1,0 +1,13 @@
+{
+  "scenario": "s3",
+  "run": 2,
+  "model": "gemini-3.5-flash-lite",
+  "status": "infeasible",
+  "claimed_total": null,
+  "computed": null,
+  "fails": [
+    "alternative 1: destination: היעד \"None\" לא קיים בחבילה",
+    "alternative 2: destination: היעד \"None\" לא קיים בחבילה"
+  ],
+  "warnings": []
+}
