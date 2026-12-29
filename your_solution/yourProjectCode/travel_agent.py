@@ -15,6 +15,14 @@ OUT = tools.REPO / 'your_solution' / 'outputs'
 NAMES = {k: d['name'] for k, d in tools.WORLD.rules['destinations'].items()}
 
 
+class Stuck(Exception):
+    """The agents still disagree after MAX_ROUNDS. The team stops and asks Noa instead of arguing on."""
+    def __init__(self, label, problems):
+        super().__init__(label)
+        self.label = label
+        self.problems = [p.split(': ', 1)[-1] for p in problems]
+
+
 class Trace(list):
     def log(self, agent, action, summary, round_=1):
         self.append({'step': len(self) + 1, 'agent': agent, 'action': action, 'summary': summary, 'round': round_})
@@ -28,7 +36,7 @@ def ceiling(scn, screening):
 
 
 def negotiate(scn, trace, label, agent, propose, build, cap=None):
-    """Propose -> review -> back for a fix, at most MAX_ROUNDS. Returns (proposal, review), or None."""
+    """Propose -> review -> back for a fix, at most MAX_ROUNDS. Returns (proposal, review), or raises Stuck."""
     previous = fixes = legal = None
     for n in range(1, MAX_ROUNDS + 1):
         proposal = propose(previous, fixes)
@@ -50,8 +58,7 @@ def negotiate(scn, trace, label, agent, propose, build, cap=None):
         n, proposal = legal
         trace.log('travel_agent', 'approve', f'{label}: חוזר להצעה מסבב {n}, שעמדה בכל האילוצים הקשיחים. מה שנשאר חלש ייכתב בוויתורים', MAX_ROUNDS)
         return proposal, agents.reviewer(scn, build(proposal), cap, last_round=True)
-    trace.log('travel_agent', 'escalate', f'{label}: לא נמצאה הצעה תקינה אחרי {MAX_ROUNDS} סבבים, עוצרים', MAX_ROUNDS)
-    return None
+    raise Stuck(label, [x['detail'] for x in review['violations']])
 
 
 def make_plan(scn, dest, trace, label):
@@ -67,15 +74,11 @@ def make_plan(scn, dest, trace, label):
     got = negotiate(scn, trace, f'{label}, תחבורה ולינה', 'logistics',
                     lambda prev, fix: agents.logistics(scn, dest, cap - fixed, prev, fix),
                     lambda p: dict(frame, transport=p['transport'], lodging=p['lodging'], days=[]), cap)
-    if not got:
-        return None
     base = {'transport': got[0]['transport'], 'lodging': got[0]['lodging']}
     logistics_reason = got[0]['reason']
     got = negotiate(scn, trace, f'{label}, מסלול', 'itinerary',
                     lambda prev, fix: agents.itinerary(scn, dest, base, prev, fix),
                     lambda p: dict(frame, **base, days=p['days'], tradeoffs=p['tradeoffs']))
-    if not got:
-        return None
     proposal, review = got
     plan = dict(frame, **base, days=proposal['days'],
                 budget={'total': review['cost']['total'], 'by_category': review['cost']['by_category']},
@@ -127,6 +130,16 @@ def vetoes(trace):
     return [f'סבב {e["round"]}, פסילה: {e["summary"]}' for e in trace if e['action'] == 'veto']
 
 
+def ask_noa(scn, trace, stuck, other=()):
+    """After 3 rounds without agreement: one question to Noa, saved next to the plans. Not "infeasible"."""
+    options = ['לנסות שוב מההתחלה'] + [f'לעבור ל{NAMES[d]}' for d in other] + ['לשנות את אחד האילוצים']
+    question = (f'{stuck.label}: אחרי {MAX_ROUNDS} סבבים הצוות לא הגיע לתוכנית תקינה. '
+                f'מה שעוד לא הסתדר: {"; ".join(stuck.problems)}. האם {", ".join(options[:-1])} או {options[-1]}?')
+    trace.log('travel_agent', 'escalate', f'עוצרים ושואלים את נועה: {question}', MAX_ROUNDS)
+    return {'scenario_id': scn['scenario_id'], 'status': 'needs_human', 'unresolved': stuck.problems,
+            'question_for_human': question, 'trace': list(trace)}
+
+
 def run(sid, trace):
     scn = tools.scenario(sid)
     print(f'\n=== {scn["title"]} ({sid}, {model_name()}) ===')
@@ -139,12 +152,15 @@ def run(sid, trace):
             trace.log('reviewer', 'veto', f'{NAMES[s["destination"]]} נפסלת: ' + '; '.join(b['reason'] for b in s['blocked_by']))
     possible = [s for s in screenings if s['possible']]
     result = feasible(scn, trace, possible) if possible else infeasible(scn, trace, screenings)
-    if result is None:
-        # Not the same as "impossible", so it must never be written as infeasible.
-        print('  ✗ The team stopped without a valid plan. No plan was saved for this scenario.')
-        history.record(f'כל הצוות: {sid}, {model_name()}', False, vetoes(trace) + ['נעצר בלי תוכנית תקינה'])
-        return False
     OUT.mkdir(parents=True, exist_ok=True)
+    question_file = OUT / f'needs_human_{sid}.json'
+    history.keep(question_file)  # an older question is answered or replaced by this run
+    if result['status'] == 'needs_human':
+        # Not the same as "impossible", so it is never written as infeasible, and an earlier valid plan stays.
+        question_file.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')
+        print(f'  ? The team stopped and has a question for Noa: {question_file.name}')
+        history.record(f'כל הצוות: {sid}, {model_name()}', False, vetoes(trace) + [f'נעצר ופנה לנועה: {result["question_for_human"]}'])
+        return False
     for name, data in ((f'trip_plan_{sid}', result), (f'trace_{sid}', list(trace))):
         history.keep(OUT / f'{name}.json')
         (OUT / f'{name}.json').write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')
@@ -174,27 +190,32 @@ def feasible(scn, trace, possible):
             trace.log('travel_agent', 'propose', f'בוחר ב{NAMES[order[0]]}: {pick["reason"]}')
     else:
         trace.log('travel_agent', 'propose', f'{NAMES[order[0]]} היא היעד היחיד שעומד בכל האילוצים')
-    for dest in order:
+    dest = order[0]
+    try:
         plan = make_plan(scn, dest, trace, NAMES[dest])
-        if plan:
-            trace.log('travel_agent', 'approve', f'התוכנית מוכנה: {NAMES[dest]}, {plan["budget"]["total"]} ₪ מתוך {scn["group_budget_ils"]} ₪')
-            return dict({'scenario_id': scn['scenario_id'], 'status': 'feasible'}, **plan)
-    return None
+    except Stuck as stuck:  # changing destination is Noa's decision, not the team's
+        return ask_noa(scn, trace, stuck, order[1:])
+    trace.log('travel_agent', 'approve', f'התוכנית מוכנה: {NAMES[dest]}, {plan["budget"]["total"]} ₪ מתוך {scn["group_budget_ils"]} ₪')
+    return dict({'scenario_id': scn['scenario_id'], 'status': 'feasible'}, **plan)
 
 
 def infeasible(scn, trace, screenings):
     violated = [f'{NAMES[s["destination"]]}: ' + '; '.join(b['reason'] for b in s['blocked_by']) for s in screenings]
-    alts, brief = [], []
+    alts, brief, failed = [], [], None
     for o in relaxations(scn, screenings):
         name = NAMES[o['destination']]
         trace.log('travel_agent', 'propose', f'חלופה: {name}, {o["what"]}')
-        plan = make_plan(o['scenario'], o['destination'], trace, f'חלופה {name}')
-        if plan:
-            alts.append(dict({'relaxes': o['relaxes']}, **plan))
-            brief.append({'destination': name, 'gives_up': o['what'], 'total_ils': plan['budget']['total'],
-                          'over_group_budget_ils': max(0, plan['budget']['total'] - scn['group_budget_ils'])})
+        try:
+            plan = make_plan(o['scenario'], o['destination'], trace, f'חלופה {name}')
+        except Stuck as stuck:  # this option is dropped; the others can still go to Noa
+            failed = stuck
+            trace.log('travel_agent', 'escalate', f'{stuck.label}: אין הסכמה אחרי {MAX_ROUNDS} סבבים, והחלופה לא תוצג. מה שעוד לא הסתדר: {"; ".join(stuck.problems)}', MAX_ROUNDS)
+            continue
+        alts.append(dict({'relaxes': o['relaxes']}, **plan))
+        brief.append({'destination': name, 'gives_up': o['what'], 'total_ils': plan['budget']['total'],
+                      'over_group_budget_ils': max(0, plan['budget']['total'] - scn['group_budget_ils'])})
     if len(alts) < 2:
-        return None
+        return ask_noa(scn, trace, failed or Stuck('חלופות', ['נמצאו פחות משתי חלופות אפשריות']))
     question = agents.travel_agent('ask_human', {'violated_constraints': violated, 'alternatives': brief,
                                                  'group_budget_ils': scn['group_budget_ils']}, ['question_for_human'])['question_for_human']
     trace.log('travel_agent', 'escalate', f'אי אפשר לעמוד בכל האילוצים. שואל את נועה: {question}')
@@ -204,22 +225,24 @@ def infeasible(scn, trace, screenings):
 
 if __name__ == '__main__':
     load_env()
-    print('Trip Quest team, version 8')
+    print('Trip Quest team, version 9')
     ids = sys.argv[1:] or ['s1', 's2', 's3', 's4']
     if set(ids) - {'s1', 's2', 's3', 's4'}:
         sys.exit('Choose from: s1 s2 s3 s4')
     good = 0
     for sid in ids:
-        for attempt in (1, 2):  # one fresh start if the team stops without a plan
+        for attempt in (1, 2):  # one fresh start, only after a technical failure
+            crashed = False
             trace = Trace()
             try:
                 ok = run(sid, trace)
             except (RuntimeError, KeyError, TypeError) as e:
-                ok = False
+                ok, crashed = False, True
                 print(f'  ✗ {sid} stopped: {type(e).__name__}: {e}. No plan was saved.')
                 history.record(f'כל הצוות: {sid}, {model_name()}', False, vetoes(trace) + [f'{type(e).__name__}: {e}'])
             if ok:
                 good += 1
+            if not crashed:  # a plan, or a question for Noa: either way the team is done
                 break
             if attempt == 1:
                 print(f'  Starting {sid} again from the beginning')

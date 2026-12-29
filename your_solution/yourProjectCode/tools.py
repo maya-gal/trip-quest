@@ -206,6 +206,24 @@ def calendar(scn, dest, limits):
     return out
 
 
+def _too_loud(t, act):
+    """A night out is not a suggestion for someone who asked for quiet."""
+    return 'שקט' in t['wishes'] and 'חיי לילה' not in t['wishes'] and act['category'] == 'nightlife'
+
+
+def loud_evenings(scn, plan):
+    """Someone asked for quiet and was sent to a bar with everyone else."""
+    out = []
+    for day in plan['days']:
+        for it in day.get('items', []):
+            a = WORLD.acts.get(it.get('activity_id'))
+            who = [t['name'] for t in scn['travelers'] if a and t['id'] in it['traveler_ids'] and _too_loud(t, a)]
+            if who:
+                out.append({'rule': 'quiet', 'owner': 'itinerary',
+                            'detail': f'quiet: {", ".join(who)} ביקש/ה שקט ושובץ/ה לחיי לילה ({a["id"]}) ב-{day["date"]}'})
+    return out
+
+
 def empty_days(scn, plan, money):
     """Full days on which a traveler has nothing to do although something suitable and affordable is open."""
     left = scn['group_budget_ils'] - money['total']
@@ -217,7 +235,7 @@ def empty_days(scn, plan, money):
             if (d['date'], t['id']) in planned:
                 continue
             own = left if t['personal_budget_ils'] is None else min(left, t['personal_budget_ils'] - money['per_traveler'][t['id']])
-            if any(a['price_pp'] <= own and suitable(t, a) for a in d['open_activities']):
+            if any(a['price_pp'] <= own and suitable(t, a) and not _too_loud(t, a) for a in d['open_activities']):
                 idle.append(t['name'])
         if idle:
             out.append({'rule': 'empty_day', 'owner': 'itinerary',
@@ -293,7 +311,8 @@ def overspend(scn, plan, money):
     for t in scn['travelers']:
         cap, cost = t['personal_budget_ils'], money['per_traveler'][t['id']]
         if cap is not None and cost > cap:
-            own = [{'date': day['date'], 'activity_id': it['activity_id'], 'price_pp': WORLD.acts[it['activity_id']]['price_pp']}
+            own = [{'date': day['date'], 'activity_id': it['activity_id'], 'price_pp': WORLD.acts[it['activity_id']]['price_pp'],
+                    'keep_for': [i for i in it['traveler_ids'] if i != t['id']]}
                    for day in plan['days'] for it in day.get('items', []) if t['id'] in it['traveler_ids'] and it.get('activity_id') in WORLD.acts]
             spent = sum(x['price_pp'] for x in own)
             over.append({'traveler_id': t['id'], 'must_cut_ils': cost - cap, 'activities_cost_now_ils': spent,

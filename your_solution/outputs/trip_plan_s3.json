@@ -23,7 +23,7 @@
       ]
     },
     {
-      "transport_id": "T-ETH-R2",
+      "transport_id": "T-ETH-R1",
       "date": "2027-03-25",
       "traveler_ids": [
         "noa",
@@ -44,20 +44,20 @@
           "room_type": "double",
           "traveler_ids": [
             "noa",
-            "ran"
+            "dana"
           ]
         },
         {
           "room_type": "double",
           "traveler_ids": [
-            "dana",
-            "yael"
+            "itai",
+            "ran"
           ]
         },
         {
           "room_type": "single",
           "traveler_ids": [
-            "itai"
+            "yael"
           ]
         }
       ]
@@ -69,8 +69,8 @@
       "items": [
         {
           "activity_id": "A-ETH-01",
-          "start": "10:00",
-          "end": "13:00",
+          "start": "09:00",
+          "end": "12:00",
           "traveler_ids": [
             "noa",
             "dana",
@@ -81,8 +81,8 @@
         },
         {
           "activity_id": "A-ETH-06",
-          "start": "13:30",
-          "end": "15:00",
+          "start": "13:00",
+          "end": "14:30",
           "traveler_ids": [
             "noa",
             "dana",
@@ -110,6 +110,7 @@
           "end": "13:00",
           "traveler_ids": [
             "noa",
+            "dana",
             "itai",
             "ran",
             "yael"
@@ -120,7 +121,7 @@
           "start": "14:00",
           "end": "16:00",
           "traveler_ids": [
-            "dana"
+            "noa"
           ]
         }
       ]
@@ -128,6 +129,18 @@
     {
       "date": "2027-03-23",
       "items": [
+        {
+          "activity_id": "A-ETH-01",
+          "start": "09:00",
+          "end": "12:00",
+          "traveler_ids": [
+            "noa",
+            "dana",
+            "itai",
+            "ran",
+            "yael"
+          ]
+        },
         {
           "activity_id": "A-ETH-04",
           "start": "17:00",
@@ -161,44 +174,25 @@
     },
     {
       "date": "2027-03-25",
-      "items": [
-        {
-          "activity_id": "A-ETH-01",
-          "start": "09:00",
-          "end": "12:00",
-          "traveler_ids": [
-            "noa",
-            "dana",
-            "itai",
-            "ran",
-            "yael"
-          ]
-        }
-      ]
+      "items": []
     }
   ],
   "budget": {
-    "total": 16080,
+    "total": 16300,
     "by_category": {
       "transport": 2800,
       "lodging": 9600,
-      "activities": 3680,
+      "activities": 3900,
       "documents": 0,
       "local_transport": 0
     }
   },
   "tradeoffs": [
     {
-      "traveler_id": "dana",
-      "issue": "מגבלת מדרגות",
-      "decision": "לא השתתפה במצפה התת-ימי",
-      "reason": "המצפה התת-ימי כולל מדרגות רבות שאינן מתאימות למגבלה של דנה."
-    },
-    {
       "traveler_id": "itai",
-      "issue": "תזונה צמחונית",
-      "decision": "לא השתתף במסעדת 'הנמל' או 'האש'",
-      "reason": "המסעדות אינן מציעות תפריט צמחוני מתאים."
+      "issue": "חיי לילה",
+      "decision": "ויתור על ברים בטיילת",
+      "reason": "עקב מגבלות תקציב ושיקולי עומס, הוחלט להסתפק בבר אלמוג בלבד עבור איתי."
     }
   ]
 }

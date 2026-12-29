@@ -57,7 +57,7 @@ def reviewer(scn, plan, cap=None, last_round=False):
                  'detail': f'envelope: העלות לפני פעילויות {money["total"]} ₪, והמסגרת שקבע סוכן הנסיעות {cap} ₪'}]
     if money:
         try:
-            quality = tools.missed_quiet(scn, plan, cap) if not plan.get('days') else tools.empty_days(scn, plan, money) + tools.repeats(scn, plan) + tools.missed_wishes(scn, plan, money) + tools.weak_tradeoffs(plan.get('tradeoffs', []))
+            quality = tools.missed_quiet(scn, plan, cap) if not plan.get('days') else tools.empty_days(scn, plan, money) + tools.repeats(scn, plan) + tools.missed_wishes(scn, plan, money) + tools.loud_evenings(scn, plan) + tools.weak_tradeoffs(plan.get('tradeoffs', []))
         except (KeyError, TypeError, AttributeError):
             pass  # a malformed plan already has hard violations
     bad = hard + ([] if last_round else quality)

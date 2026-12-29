@@ -41,22 +41,29 @@
       "check_out": "2027-03-11",
       "rooms": [
         {
-          "room_type": "double",
+          "room_type": "single",
           "traveler_ids": [
-            "noa",
-            "itai"
+            "noa"
           ]
         },
         {
           "room_type": "double",
           "traveler_ids": [
             "dana",
-            "ran"
+            "itai"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "hotel_id": "H-ETH-2",
+      "check_in": "2027-03-07",
+      "check_out": "2027-03-11",
+      "rooms": [
         {
-          "room_type": "single",
+          "room_type": "double",
           "traveler_ids": [
+            "ran",
             "yael"
           ]
         }
@@ -68,21 +75,9 @@
       "date": "2027-03-07",
       "items": [
         {
-          "activity_id": "A-ETH-01",
-          "start": "09:00",
+          "activity_id": "A-ETH-08",
+          "start": "10:00",
           "end": "12:00",
-          "traveler_ids": [
-            "noa",
-            "dana",
-            "itai",
-            "ran",
-            "yael"
-          ]
-        },
-        {
-          "activity_id": "A-ETH-06",
-          "start": "13:00",
-          "end": "14:30",
           "traveler_ids": [
             "noa",
             "dana",
@@ -117,9 +112,9 @@
       "date": "2027-03-08",
       "items": [
         {
-          "activity_id": "A-ETH-02",
-          "start": "08:00",
-          "end": "13:00",
+          "activity_id": "A-ETH-01",
+          "start": "08:30",
+          "end": "11:30",
           "traveler_ids": [
             "noa",
             "dana",
@@ -129,9 +124,9 @@
           ]
         },
         {
-          "activity_id": "A-ETH-08",
-          "start": "14:00",
-          "end": "16:00",
+          "activity_id": "A-ETH-06",
+          "start": "12:00",
+          "end": "13:30",
           "traveler_ids": [
             "noa",
             "dana",
@@ -147,8 +142,8 @@
       "items": [
         {
           "activity_id": "A-ETH-01",
-          "start": "09:00",
-          "end": "12:00",
+          "start": "08:30",
+          "end": "11:30",
           "traveler_ids": [
             "noa",
             "dana",
@@ -158,9 +153,9 @@
           ]
         },
         {
-          "activity_id": "A-ETH-06",
-          "start": "13:00",
-          "end": "14:30",
+          "activity_id": "A-ETH-04",
+          "start": "17:00",
+          "end": "19:00",
           "traveler_ids": [
             "noa",
             "dana",
@@ -175,23 +170,15 @@
       "date": "2027-03-10",
       "items": [
         {
-          "activity_id": "A-ETH-02",
-          "start": "08:00",
-          "end": "13:00",
+          "activity_id": "A-ETH-08",
+          "start": "10:00",
+          "end": "12:00",
           "traveler_ids": [
             "noa",
             "dana",
             "itai",
             "ran",
             "yael"
-          ]
-        },
-        {
-          "activity_id": "A-ETH-10",
-          "start": "21:00",
-          "end": "23:30",
-          "traveler_ids": [
-            "itai"
           ]
         }
       ]
@@ -202,11 +189,11 @@
     }
   ],
   "budget": {
-    "total": 18050,
+    "total": 15640,
     "by_category": {
       "transport": 2800,
-      "lodging": 9600,
-      "activities": 5650,
+      "lodging": 8800,
+      "activities": 4040,
       "documents": 0,
       "local_transport": 0
     }
